@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+const root = new URL('./dist/', import.meta.url);
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 100"><title>OptiRelais</title><path fill="#B77A45" d="M54 6h38c22 0 33 12 33 29 0 15-9 26-24 29l27 30h-18L73 52h18c15 0 22-6 22-17S106 18 92 18H69Z"/><ellipse cx="47" cy="49" rx="38" ry="38" fill="none" stroke="#06284B" stroke-width="11"/><path d="M61 25C44 58 46 81 77 94" fill="none" stroke="#B77A45" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+fs.writeFileSync(new URL('assets/optirelais-monogram.svg',root),mark);
+fs.writeFileSync(new URL('assets/favicon.svg',root),mark);
+let html=fs.readFileSync(new URL('index.html',root),'utf8');
+const brand=`<img class="brand-mark" src="assets/optirelais-monogram.svg" alt="" width="64" height="50"><span class="brand-name">OptiRelais</span>`;
+html=html.replace(/(<a class="brand"[^>]*>)[\s\S]*?<\/a>/g,(_,open)=>open+brand+'</a>');
+html=html.replace('content="#122e30"','content="#06284B"');
+if(!html.includes('rel="canonical"'))html=html.replace('</head>','<link rel="canonical" href="https://optirelais.com/"><meta property="og:site_name" content="OptiRelais"><meta property="og:url" content="https://optirelais.com/"></head>');
+html=html.replace('© 2026 OptiRelais · Anne Wagner','© 2026 OptiRelais · Anne Wagner · optirelais.com');
+fs.writeFileSync(new URL('index.html',root),html);
+let css=fs.readFileSync(new URL('style.css',root),'utf8');
+const colors={'#122e30':'#06284B','#ceeb77':'#E6BE98','#fafbf7':'#FFFFFF','#526665':'#506378','#dce3dc':'#DCE3EB','#28514f':'#123F69','#537a50':'#986039','#dbe6dd':'#E7EDF4','#93aaa0':'#A6B7C9','#e3eddf':'#EDF2F7','#a0b2a6':'#A6B7C9','#e8edde':'#F5ECE3','#cdd7cb':'#D8C4B3','#b7cbbe':'#C2CEDB','#b8d769':'#D5A87F','#3e5652':'#3C5772','#e8eddf':'#F5ECE3','#b2c3b3':'#D8C4B3','#54765c':'#B77A45','#e9eedd':'#F6F1EC','#c4cfb8':'#D8C4B3','#c6cebd':'#C7CED8','#edf1e7':'#F0F4F8','#f0f3e9':'#F0F4F8','#9cba83':'#B77A45','#bdcbb4':'#D8C4B3','#c5d1bd':'#CCD7E2','#dfe8de':'#E7EDF4','#8ba276':'#B77A45','#526f50':'#986039'};
+css=css.replace(/#[0-9a-fA-F]{6}/g,c=>colors[c.toLowerCase()]||c);
+css+=`\n/* OptiRelais Signature: navy #06284B and copper #B77A45. */\n.brand{gap:12px;letter-spacing:-1.2px;color:#06284B}.brand .brand-mark{display:block;width:64px;height:50px;object-fit:contain;flex-shrink:0}.brand .brand-name{font-weight:600}footer .brand .brand-mark{width:51px;height:40px}.button.light{background:#E6BE98;color:#06284B}.button.light:hover{background:#D5A87F}.approach em{color:#E6BE98}@media(max-width:1050px){.brand{gap:9px;font-size:25px}.brand .brand-mark{width:54px;height:43px}}@media(max-width:760px){.brand{font-size:24px}.brand .brand-mark{width:49px;height:39px}}\n`;
+fs.writeFileSync(new URL('style.css',root),css);
+const js=fs.readFileSync(new URL('app.js',root),'utf8');
+// Keep the existing standalone preview in sync with this repository build.
+const standalone=html.replace('<link rel="stylesheet" href="style.css">',`<style>${css}</style>`).replace('<script src="app.js"></script>',`<script>${js}</script>`).replaceAll('src="assets/optirelais-monogram.svg"',`src="data:image/svg+xml,${encodeURIComponent(mark)}"`).replace('href="assets/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(mark)}"`);
+fs.writeFileSync(new URL('../OptiRelais.html',import.meta.url),standalone);
+console.log('Updated header, footer, favicon, brand palette and canonical domain.');

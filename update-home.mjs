@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const root=new URL('./dist/',import.meta.url);
+let html=fs.readFileSync(new URL('index.html',root),'utf8');
+if(!html.includes('<svg class="glasses"'))throw Error('Expected hero illustration missing');
+html=html.replace(/<svg class="glasses"[\s\S]*?<\/svg>/,'<img class="hero-portrait" src="assets/optirelais-hero.png" alt="Portrait illustré aux lunettes aviateur, lèvres rouges et monogramme OR bleu marine et cuivre" width="1542" height="1020" fetchpriority="high" decoding="async">');
+html=html.replace('<meta property="og:url" content="https://optirelais.com/">','<meta property="og:url" content="https://optirelais.com/"><meta property="og:image" content="https://optirelais.com/assets/optirelais-hero.png"><meta property="og:type" content="website">');
+fs.writeFileSync(new URL('index.html',root),html);
+let css=fs.readFileSync(new URL('style.css',root),'utf8');
+css+='\n/* Approved homepage artwork. Preserve the complete illustration at every size. */\n.hero-art{background:#fff;align-items:center;justify-content:center}.hero-portrait{display:block;width:100%;height:auto;max-height:650px;object-fit:contain}.hero-art .art-label{top:30px;left:32px}.hero-art .vertical{right:14px}.hero-art .art-note{bottom:26px;left:32px}@media(max-width:760px){.hero-art{min-height:340px;max-height:none;padding:48px 0 72px}.hero-portrait{max-height:none}.hero-art .art-label{top:12px;left:23px;font-size:10px}.hero-art .art-note{bottom:12px;left:23px}.hero-art .vertical{display:none}.hero-art .art-note p{font-size:12px}.hero-art .circle-icon{width:34px;height:34px;font-size:19px}}\n';
+fs.writeFileSync(new URL('style.css',root),css);
+const js=fs.readFileSync(new URL('app.js',root),'utf8');
+const mark=fs.readFileSync(new URL('assets/optirelais-monogram.svg',root),'utf8');
+const image=fs.readFileSync(new URL('assets/optirelais-hero.png',root)).toString('base64');
+const standalone=html.replace('<link rel="stylesheet" href="style.css">',`<style>${css}</style>`).replace('<script src="app.js"></script>',`<script>${js}</script>`).replaceAll('src="assets/optirelais-monogram.svg"',`src="data:image/svg+xml,${encodeURIComponent(mark)}"`).replace('href="assets/favicon.svg"',`href="data:image/svg+xml,${encodeURIComponent(mark)}"`).replace('src="assets/optirelais-hero.png"',`src="data:image/png;base64,${image}"`);
+fs.writeFileSync(new URL('../OptiRelais.html',import.meta.url),standalone);
+console.log('Approved homepage image integrated in site and self-contained HTML.');
